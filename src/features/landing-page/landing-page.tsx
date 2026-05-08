@@ -14,12 +14,15 @@ import SplashPage from "../splash-page/splash-page";
 export function LandingPage() {
   const {
     iconImg,
+    methods,
     assetName,
     isSplashScreen,
-    disableUploadButton,
     assetDescription,
+    isConnectedWallet,
+    handleConnectWalletStatus,
     handleAssetNameChange,
     handleAssetDescriptionChange,
+    handleAssetImageChange,
   } = useLandingPage();
 
   if (isSplashScreen) {
@@ -64,12 +67,14 @@ export function LandingPage() {
         }}
       >
         <Box sx={{ height: 50 }} />
-        <ConnectWalletComponent onConnectWalletStatus={() => {}} />
+        <ConnectWalletComponent
+          onConnectWalletStatus={handleConnectWalletStatus}
+        />
         <Box sx={{ height: 100 }} />
         <Typography
           variant="h1"
           color={themeConfig.colors.white}
-          sx={{ fontWeight: 600, fontSize: { xs: 16, sm: 18, md: 30 } }}
+          sx={{ fontWeight: 700, fontSize: { xs: 16, sm: 18, md: 30 } }}
         >
           Mint Your NFT Assets To Get Free Gifts
         </Typography>
@@ -97,15 +102,13 @@ export function LandingPage() {
         />
         <Box sx={{ height: 30 }} />
         <UploadFileComponent
-          title={"Asset Image"}
+          title={"Image"}
           description={"Please input asset image"}
-          onCIDChange={(value) => {
-            console.log(value);
-          }}
+          onCIDChange={handleAssetImageChange}
         />
         <Box sx={{ height: 30 }} />
         <InputComponentV2
-          title={"Asset Description"}
+          title={"Description"}
           description={"Please input asset description"}
           label={"Asset Description"}
           placeholder={"Input Asset Description..."}
@@ -115,7 +118,7 @@ export function LandingPage() {
         <Box sx={{ height: 30 }} />
         <SubmitButtonComponent
           title={"Upload Your Asset?"}
-          disabled={disableUploadButton}
+          disabled={!isConnectedWallet || !methods.formState.isValid}
           isLoading={false}
           description={"Press the right button to upload your asset"}
           onSubmit={() => {

@@ -23,6 +23,7 @@ export default function UploadFileComponent({
 
   const handleFile = (file: File) => {
     setFile(file);
+    onCIDChange(file.name); // Mock CID for now to enable validation
     // submitToPinata(file);
   };
 
@@ -117,7 +118,7 @@ export default function UploadFileComponent({
                   width: 60,
                   height: 60,
                   borderRadius: "50%",
-                  backgroundColor: "#1b5e20",
+                  backgroundColor: themeConfig.colors.purple,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",

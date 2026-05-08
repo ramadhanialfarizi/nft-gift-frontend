@@ -1,7 +1,7 @@
 import { Box, Button, Card, Typography } from "@mui/material";
 import { themeConfig } from "../theme-config";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { imageConfig } from "../image-config";
 import Image from "next/image";
 import { useAccount } from "wagmi";
@@ -19,6 +19,10 @@ export default function ConnectWalletComponent({
 
   const { isConnected, address } = useAccount();
   const [isQrOpen, setIsQrOpen] = useState(false);
+
+  useEffect(() => {
+    onConnectWalletStatus(isConnected);
+  }, [isConnected, onConnectWalletStatus]);
 
   const handleOpenQrCode = () => {
     setIsQrOpen(true);
