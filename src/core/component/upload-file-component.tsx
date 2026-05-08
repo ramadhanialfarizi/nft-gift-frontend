@@ -2,8 +2,11 @@ import { Box, Card, Typography } from "@mui/material";
 import { themeConfig } from "../theme-config";
 import { LoadingScreen } from "./loading-component";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
+import { UploadFileRequestModel } from "@/repository/upload-file/model/upload-file-model";
+import UploadFileRepository from "@/repository/upload-file/upload-file-reposiory";
 
 type UploadFileComponentProps = {
   title?: string;
@@ -23,8 +26,7 @@ export default function UploadFileComponent({
 
   const handleFile = (file: File) => {
     setFile(file);
-    onCIDChange(file.name); // Mock CID for now to enable validation
-    // submitToPinata(file);
+    submitToPinata(file);
   };
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -36,6 +38,34 @@ export default function UploadFileComponent({
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
+  };
+
+  const submitToPinata = async (file: File) => {
+    setLoading(true);
+
+    try {
+      const data: UploadFileRequestModel = {
+        file: file,
+      };
+
+      const response = await UploadFileRepository(data);
+
+      onCIDChange(response.cid);
+    } catch (error) {
+      toast.error(`Submit failed: ${error}`, {
+        position: "top-center",
+        style: {
+          width: "600px",
+          left: "50%",
+          right: "50%",
+          transform: "translate(-50%)",
+          display: "flex",
+          alignItems: "center",
+        },
+      });
+    }
+
+    setLoading(false);
   };
 
   return (
