@@ -1,7 +1,6 @@
 import { LoadingScreen } from "@/core/component/loading-component";
 import { imageConfig } from "@/core/image-config";
-import { themeConfig } from "@/core/theme-config";
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 import Image from "next/image";
 import { useMemo } from "react";
 

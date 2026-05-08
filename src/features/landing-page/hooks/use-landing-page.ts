@@ -2,8 +2,11 @@ import { imageConfig } from "../../../core/image-config";
 import { useEffect, useMemo } from "react";
 import { useState } from "react";
 import { z } from "zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { SubmitAssetPinataRequestModel } from "@/repository/nft/model/submit-asset-model";
+import { submitAsset } from "@/repository/nft/nft-repository";
+import { toast } from "sonner";
 
 export function useLandingPage() {
     const LandingPageScheme = z.object({
@@ -22,25 +25,35 @@ export function useLandingPage() {
     });
 
 
-    const [assetName, setAssetName] = useState<string>("");
-    const [assetDescription, setAssetDescription] = useState<string>("");
-    const [assetImage, setAssetImage] = useState<string>("");
-
     const [isSplashScreen, setIsSplashScreen] = useState<boolean>(true);
-
     const [isConnectedWallet, setIsConnectedWallet] = useState<boolean>(false);
+    const [isLoading, setLoading] = useState(false);
 
     const iconImg = useMemo(() => {
         return imageConfig.icon.brandIcon;
     }, []);
 
+    // Watch fields to keep UI in sync
+    const assetName = useWatch({
+        control: methods.control,
+        name: "assetName",
+    });
+
+    const assetDescription = useWatch({
+        control: methods.control,
+        name: "assetDescription",
+    });
+
+    const assetImage = useWatch({
+        control: methods.control,
+        name: "imageCID",
+    });
+
     const handleAssetNameChange = (value: string) => {
-        setAssetName(value);
         methods.setValue("assetName", value, { shouldValidate: true });
     };
 
     const handleAssetImageChange = (value: string) => {
-        setAssetImage(value);
         methods.setValue("imageCID", value, { shouldValidate: true });
     };
 
@@ -49,17 +62,58 @@ export function useLandingPage() {
     };
 
     const handleAssetDescriptionChange = (value: string) => {
-        setAssetDescription(value);
         methods.setValue("assetDescription", value, { shouldValidate: true });
     };
 
-    // const { data: rewardTokenBalance } = useContractRead({
-    //     address: rewardTokenAddress,
-    //     abi: NFT_COLLECTION_ABI,
-    //     functionName: "balanceOf",
-    //     args: [address],
-    //     enabled: isMounted,
-    // });
+
+    const onSubmit = async () => {
+        try {
+            setLoading(true);
+
+            const param: SubmitAssetPinataRequestModel = {
+                name: methods.getValues("assetName"),
+                description: methods.getValues("assetDescription"),
+                imageCID: methods.getValues("imageCID"),
+            }
+
+            await submitAsset(param);
+
+            toast.success("Asset uploaded successfully", {
+                position: "top-center",
+                style: {
+                    width: "600px",
+                    left: "50%",
+                    right: "50%",
+                    transform: "translate(-50%)",
+                    display: "flex",
+                    alignItems: "center",
+                },
+            });
+
+            methods.reset(); // Clear the form state
+            setLoading(false);
+
+            const timer = setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+
+            return () => clearTimeout(timer);
+        } catch (error) {
+            setLoading(false);
+            toast.error(`Get data failed: ${error}`, {
+                position: "top-center",
+                style: {
+                    width: "600px",
+                    left: "50%",
+                    right: "50%",
+                    transform: "translate(-50%)",
+                    display: "flex",
+                    alignItems: "center",
+                },
+            });
+
+        }
+    }
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -76,9 +130,11 @@ export function useLandingPage() {
         assetImage,
         isSplashScreen,
         isConnectedWallet,
+        isLoading,
         handleConnectWalletStatus,
         handleAssetNameChange,
         handleAssetDescriptionChange,
         handleAssetImageChange,
+        onSubmit
     };
 }

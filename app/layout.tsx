@@ -5,7 +5,8 @@ import { Providers } from "./provider";
 import { headers } from "next/headers";
 import { cookieToInitialState } from "wagmi";
 import { config } from "../config/rainbow-kit-config";
-import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
+import { Toaster } from "sonner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,7 +37,10 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <AppRouterCacheProvider>
-          <Providers initialState={initialState}>{children}</Providers>
+          <Providers initialState={initialState}>
+            {children}
+            <Toaster position="top-center" richColors />
+          </Providers>
         </AppRouterCacheProvider>
       </body>
     </html>

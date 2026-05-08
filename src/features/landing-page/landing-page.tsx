@@ -19,6 +19,8 @@ export function LandingPage() {
     isSplashScreen,
     assetDescription,
     isConnectedWallet,
+    isLoading,
+    onSubmit,
     handleConnectWalletStatus,
     handleAssetNameChange,
     handleAssetDescriptionChange,
@@ -119,11 +121,9 @@ export function LandingPage() {
         <SubmitButtonComponent
           title={"Upload Your Asset?"}
           disabled={!isConnectedWallet || !methods.formState.isValid}
-          isLoading={false}
+          isLoading={isLoading}
           description={"Press the right button to upload your asset"}
-          onSubmit={() => {
-            console.log("Upload clicked");
-          }}
+          onSubmit={onSubmit}
         />
       </Box>
     </>
