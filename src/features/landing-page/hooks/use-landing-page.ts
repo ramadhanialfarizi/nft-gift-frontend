@@ -9,14 +9,14 @@ export function useLandingPage() {
     const LandingPageScheme = z.object({
         assetName: z.string().min(1, "Asset name is required"),
         assetDescription: z.string().min(1, "Asset description is required"),
-        // assetImageName: z.string().min(1, "Asset image is required"),
+        imageCID: z.string().min(1, "Image CID is required"),
     });
 
     const methods = useForm({
         resolver: zodResolver(LandingPageScheme),
         defaultValues: {
             assetName: "",
-            // assetImageName: "",
+            imageCID: "",
             assetDescription: "",
         },
     });
@@ -41,6 +41,7 @@ export function useLandingPage() {
 
     const handleAssetImageChange = (value: string) => {
         setAssetImage(value);
+        methods.setValue("imageCID", value, { shouldValidate: true });
     };
 
     const handleConnectWalletStatus = (status: boolean) => {
